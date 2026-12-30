@@ -35,6 +35,7 @@ function renderBody() {
 }
 
 let fake, url, child, persist;
+let output = '';
 
 before(async () => {
   fake = await startFakeGoogle();
@@ -45,9 +46,17 @@ before(async () => {
   child = spawn(process.execPath, [
     join(SERVER_DIR, 'node_modules/wrangler/bin/wrangler.js'), 'dev',
     '-c', 'test/front/wrangler.toml', '-c', 'wrangler.toml',
-    '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist,
+    '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', String(await freePort()), '--persist-to', persist,
     '--show-interactive-dev-session=false',
-  ], { cwd: SERVER_DIR, env: { ...process.env, ...vars, WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true' }, stdio: 'ignore' });
+  ], {
+    cwd: SERVER_DIR,
+    env: { ...process.env, ...vars, WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
+  });
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on('data', (chunk) => { output = (output + chunk).slice(-3000); });
+  }
   url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 120; i++) {
     try {
@@ -55,13 +64,14 @@ before(async () => {
     } catch {}
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error('worker did not start');
+  throw new Error(`worker did not start\n${output}`);
 });
 
 after(async () => {
+  // Wrangler starts more programs, so the whole tree has to go. On Linux and Mac it runs in its own process group.
   try {
     if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-    else child.kill();
+    else process.kill(-child.pid, 'SIGKILL');
   } catch {}
   try {
     rmSync(persist, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });

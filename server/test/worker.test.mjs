@@ -28,6 +28,14 @@ function freePort() {
   });
 }
 
+// Wrangler starts more programs, so the whole tree has to go. On Linux and Mac the worker gets its own process group.
+function stopTree(child) {
+  try {
+    if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    else process.kill(-child.pid, 'SIGKILL');
+  } catch {}
+}
+
 async function startWorker(fake, vars = {}) {
   const port = await freePort();
   const persist = mkdtempSync(join(tmpdir(), 'kitted-worker-'));
@@ -48,17 +56,19 @@ async function startWorker(fake, vars = {}) {
   };
   const args = [
     join(SERVER_DIR, 'node_modules/wrangler/bin/wrangler.js'), 'dev',
-    '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist,
+    '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', String(await freePort()), '--persist-to', persist,
     '--show-interactive-dev-session=false',
     ...Object.entries(all).flatMap(([key, value]) => ['--var', `${key}:${value}`]),
   ];
-  const child = spawn(process.execPath, args, { cwd: SERVER_DIR, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' }, stdio: 'ignore' });
+  const child = spawn(process.execPath, args, {
+    cwd: SERVER_DIR,
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    stdio: 'ignore',
+    detached: process.platform !== 'win32',
+  });
   const url = `http://127.0.0.1:${port}`;
   const stop = () => {
-    try {
-      if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-      else child.kill();
-    } catch {}
+    stopTree(child);
     // Windows can hold the runtime's files for a moment after it dies. A leftover temp folder is harmless.
     try {
       rmSync(persist, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
