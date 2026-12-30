@@ -1,6 +1,6 @@
 # Kitted
 
-[![server tests](https://github.com/2xDeveloper/kitted/actions/workflows/tests.yml/badge.svg)](https://github.com/2xDeveloper/kitted/actions/workflows/tests.yml)
+[![build and tests](https://github.com/2xDeveloper/kitted/actions/workflows/tests.yml/badge.svg)](https://github.com/2xDeveloper/kitted/actions/workflows/tests.yml)
 
 An iPhone app for people who want to see a car mod before they pay for it. Take a photo of your car and get it back with new paint, wheels, stance or a body kit, then plan the build with a dyno and cost lab and a shop finder.
 

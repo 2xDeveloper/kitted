@@ -1,4 +1,4 @@
-name: server tests
+name: build and tests
 
 on: [push, pull_request]
 
@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  server:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -18,3 +18,15 @@ jobs:
         working-directory: server
       - run: npm test
         working-directory: server
+
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build for the iPhone simulator
+        run: >
+          xcodebuild build -quiet
+          -project Kitted.xcodeproj -scheme Kitted
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
