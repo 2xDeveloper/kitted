@@ -1,0 +1,65 @@
+name = "kitted-ai"
+main = "src/index.js"
+compatibility_date = "2026-10-15"
+# Tells the Worker when the app hangs up, so a user who loses signal mid-render gets the render back.
+compatibility_flags = ["enable_request_signal"]
+workers_dev = true
+preview_urls = false
+
+# console.warn and console.error reach the Cloudflare dashboard. Requests themselves are not logged.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[vars]
+# These two must match the bundle ID in Xcode and the products in App/Models/Subscription.swift.
+BUNDLE_ID = "com.example.kitted"
+PRODUCT_IDS = "com.example.kitted.pro.weekly,com.example.kitted.pro.yearly"
+# TestFlight and App Review buy in Sandbox, so both stay on after launch.
+STORE_ENVIRONMENTS = "Sandbox,Production"
+
+# Per device, for life.
+FREE_RENDERS = "20"
+# Per subscription, per calendar month. A 4K render takes 2.
+PRO_RENDERS_PER_MONTH = "100"
+# TestFlight testers and App Review get Pro free in Sandbox, but their renders still cost real money.
+SANDBOX_RENDERS_PER_MONTH = "25"
+# Renders asked for per day, whether they worked or not. Failed ones cost no credit, so this is what limits them.
+FREE_ATTEMPTS_PER_DAY = "30"
+PRO_ATTEMPTS_PER_DAY = "150"
+# Renders the app rejected because the AI redrew the whole picture, and that the user gets back. The app's word is all
+# the server has, so this is capped: free per device for life, Pro per subscription per month.
+FREE_GIVEBACKS = "2"
+PRO_GIVEBACKS_PER_MONTH = "15"
+# Chat and car lookups, per day. They cost about 0.1 cents each.
+FREE_TEXT_PER_DAY = "40"
+PRO_TEXT_PER_DAY = "300"
+
+# Every AI call stops when a cap is hit. Free renders stop first, so they can't use up what paying users need.
+# These are sized for $5 of prepaid Gemini credit. Two phones using all 20 renders in a day is about $2.20.
+# Raise them for real traffic, because paying users count against them too.
+# To shut everything off: set MONTHLY_SPEND_CAP_USD to "0" and deploy.
+FREE_DAILY_SPEND_CAP_USD = "2.50"
+FREE_MONTHLY_SPEND_CAP_USD = "4.50"
+DAILY_SPEND_CAP_USD = "4.50"
+MONTHLY_SPEND_CAP_USD = "4.50"
+
+# Tried in order. Change these and deploy, no app update needed. Add prices for new models in src/index.js.
+# Only one on purpose: with small caps, a failed render should say "try again" rather than quietly cost twice as much.
+# Backups to add with a bigger budget: gemini-3.1-flash-image (about double the price) and gemini-2.5-flash-image
+# (1K only, and Google shuts it down on March 15, 2027).
+IMAGE_MODELS = "gemini-nano-banana-2.1"
+# Cheapest first.
+TEXT_MODELS = "gemini-3.1-flash-lite,gemini-3.5-flash-lite"
+
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]
+
+# Secrets, set with `wrangler secret put` (see deploy.sh), never kept in this file:
+#   GEMINI_API_KEY     Google's key
+#   KITTED_APP_SECRET  signs device IDs, same value as appSecret in App/ServerConfig.swift

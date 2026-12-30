@@ -1,0 +1,23 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+*.ipa
+*.mobileprovision
+*.p8
+*.p12
+
+# Server
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+
+# Python
+__pycache__/
+venv/
+
+# System
+.DS_Store
+Thumbs.db

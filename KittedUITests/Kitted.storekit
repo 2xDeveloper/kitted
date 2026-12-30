@@ -1,0 +1,80 @@
+{
+  "identifier" : "4B495454",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "10000001",
+      "localizations" : [
+
+      ],
+      "name" : "Kitted Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "59.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "10000002",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "100 photoreal renders every month, up to 4K.",
+              "displayName" : "Kitted Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.example.kitted.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Kitted Pro Yearly",
+          "subscriptionGroupID" : "10000001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "6.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "10000003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "100 photoreal renders every month, up to 4K.",
+              "displayName" : "Kitted Pro Weekly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.example.kitted.pro.weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "Kitted Pro Weekly",
+          "subscriptionGroupID" : "10000001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

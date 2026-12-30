@@ -1,0 +1,8 @@
+# Test only. See index.js.
+name = "kitted-test-front"
+main = "index.js"
+compatibility_date = "2026-10-15"
+
+[[services]]
+binding = "MAIN"
+service = "kitted-ai"
